@@ -1,9 +1,12 @@
 [project]
 name = "undi"
 dynamic = [
+    "authors",
     "version",
     "description",
     "keywords",
+    "classifiers",
+    "license",
     "readme"
 ]
 requires-python = ">=3.9"
@@ -14,6 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+progress = ["tqdm"]
 auto-analysis = [
     "ase",
     "tqdm"

@@ -109,10 +109,6 @@ setup(name='undi',
                   'numpy',
                   'scipy'
                  ],
-      extras_require = {
-        'Fast C++ implementation':  ["pybind11"],
-        'Progress bar':  ["tqdm"]
-      },
       zip_safe=False,
       **ext_kwargs
     )
