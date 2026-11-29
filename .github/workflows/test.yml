@@ -26,9 +26,13 @@ jobs:
           pip install ruff
           ruff check --output-format=github  --target-version=py310
         continue-on-error: true
-      - name: Test with pytest
+      - name: Test with pytest (base version)
         run: |
           pip install coverage pytest
+          coverage run -m pytest  -v -s
+      - name: Test with pytest (full optionals)
+        run: |
+          pip install .[auto-analysis]
           coverage run -m pytest  -v -s
       - name: Generate Coverage Report
         run: |
