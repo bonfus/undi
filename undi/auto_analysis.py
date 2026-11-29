@@ -2,14 +2,14 @@ import sys, json, argparse
 from itertools import product
 import numpy as np
 
+from tqdm import tqdm
+
 from ase import Atoms
 from ase.io import read
 from ase.neighborlist import neighbor_list
 
 from undi import MuonNuclearInteraction
 from .isotopes import Element
-
-from tqdm import tqdm
 
 angtom = 1e-10
 

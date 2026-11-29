@@ -671,6 +671,7 @@ class MuonNuclearInteraction(object):
             else:
                 tqdm = lambda x: x
         except ImportError:
+            self.logger.warning("tqdm is missing, progress will not be shown")
             tqdm = lambda x: x
 
         # Import fast random number generator (possibly)

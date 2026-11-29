@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+pytest.importorskip('ase')
 from ase import Atoms
 
 import undi.auto_analysis as aa
@@ -9,17 +10,14 @@ from undi.auto_analysis import (
     gen_neighbouring_atomic_structure,
 )
 
-
 def cu_mu():
     """Cu and a muon (last atom, labelled H). Cu has 63Cu and 65Cu, both spin 3/2."""
     return Atoms('CuH', positions=[[0, 0, 0], [1.5, 0, 0]])
-
 
 def test_check_enough_isotopes_finds_spins():
     info, candidates = check_enough_isotopes(cu_mu())
     assert list(info.keys()) == ['Cu']  # the muon is not considered
     assert {i.mass_number for i in candidates} == {63, 65}
-
 
 def test_check_enough_isotopes_respects_thresholds():
     # 13C is only ~1.1% abundant
@@ -32,13 +30,11 @@ def test_check_enough_isotopes_respects_thresholds():
     _, candidates = check_enough_isotopes(cu_mu(), spin_threshold=2.)
     assert candidates == []
 
-
 def test_check_enough_isotopes_without_muon_flag():
     info, _ = check_enough_isotopes(cu_mu(), without_muon=True)
     assert list(info.keys()) == ['Cu']
     info, _ = check_enough_isotopes(cu_mu(), without_muon=False)
     assert sorted(info.keys()) == ['Cu', 'H']
-
 
 def test_hydrogen_is_never_a_candidate():
     # other H atoms (spin 1/2) are skipped; the last H is the muon
@@ -47,18 +43,15 @@ def test_hydrogen_is_never_a_candidate():
     assert 'H' in info
     assert candidates == []
 
-
 def test_execute_raises_without_isotopes():
     structure = Atoms('CH', positions=[[0, 0, 0], [1.1, 0, 0]])
     with pytest.raises(RuntimeError, match='No isotopes with spin'):
         execute_auto_analysis(structure)
 
-
 def test_execute_raises_if_muon_not_last():
     structure = Atoms('HCu', positions=[[0, 0, 0], [1.5, 0, 0]])
     with pytest.raises(RuntimeError, match='last atom'):
         execute_auto_analysis(structure)
-
 
 def test_other_hydrogens_are_not_neighbours():
     structure = Atoms('HCuH', positions=[[0, 0, 2.0], [1.5, 0, 0], [0, 0, 0]])
@@ -66,7 +59,6 @@ def test_other_hydrogens_are_not_neighbours():
         structure, {'Cu': 63}, {'Cu': 1.5}, 10000, 'H')
     assert [d['Label'] for d in data] == ['mu', '63Cu']
     assert hdim == 8
-
 
 class FakeInteraction:
     """Stands in for MuonNuclearInteraction: no C++ extension needed."""
@@ -82,7 +74,6 @@ class FakeInteraction:
         FakeInteraction.calls += 1
         return np.ones_like(t)
 
-
 def test_convergence_check_returns_all_clusters(monkeypatch):
     monkeypatch.setattr(aa, 'MuonNuclearInteraction', FakeInteraction)
     FakeInteraction.calls = 0
@@ -96,7 +87,6 @@ def test_convergence_check_returns_all_clusters(monkeypatch):
     # only the Z LF signal is computed, no powder average etc.
     assert 'signal_powder_lf' not in results[0]
     assert FakeInteraction.calls == 12  # 6 iterations x 2 clusters
-
 
 def test_abundance_threshold_changes_clusters(monkeypatch):
     monkeypatch.setattr(aa, 'MuonNuclearInteraction', FakeInteraction)
@@ -126,7 +116,6 @@ def test_single_precision_reaches_every_call_of_the_algorithm(monkeypatch, singl
         single_precision=single_precision)
     assert RecordingInteraction.kwargs_seen
     assert {call['single_precision'] for call in RecordingInteraction.kwargs_seen} == {single_precision}
-
 
 def test_double_precision_is_the_default(monkeypatch):
     monkeypatch.setattr(aa, 'MuonNuclearInteraction', RecordingInteraction)
