@@ -5,7 +5,6 @@ dynamic = [
     "version",
     "description",
     "keywords",
-    "classifiers",
     "license",
     "readme"
 ]
